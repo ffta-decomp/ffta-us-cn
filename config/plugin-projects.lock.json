@@ -46,14 +46,14 @@
         "info/tools/build_plugin_info.py": "af2dac4cf30feb47c34551410c4df98f3f3180f125b2449f983a698d3bf6fa29",
         "info/tools/render_plugin_info.c": "275306e954658751f3533e6b25855917983ab5ac6c7735bb5c1426a33dfbc63e",
         "plugins.json": "96bab5bafbd37390fbed07b541d758318a9498b25a543ad3121ee32dce03a54f",
-        "recruit_rename/README.md": "5e3b29ba4f52e1c3beb34e5ebe76094dccab21c809b902e0739dfcf01484dcd9",
-        "recruit_rename/bridges.s": "9ed30fc5e5489bc0abbf8680004ab29134a7479d8bfa5eac6940cebe92bbe4f4",
-        "recruit_rename/build.py": "785015e4b39e52f5849d9d48d9baf32fa0b00f03a2f5abd07252f41d00d6eed3",
+        "recruit_rename/README.md": "65454daf1f666810cd5265326cdf9c9d0eefcfc36f04f6340e6031c055cc5f6c",
+        "recruit_rename/bridges.s": "d3eded6b1b622043beaebad4c5d3cb6459bc7c496dc80d4beb13db2a57645b20",
+        "recruit_rename/build.py": "6245508420e6fb76b2231050f8b82c77883730d172f133eefeabfb296f7be5a5",
         "recruit_rename/migrate_save.py": "6b13e71778a02db8b665159a5f2d35aa53c2ab185c325b1c8e85e9482297ff31",
         "recruit_rename/native.h": "04f3e7dfeca990347940a53314cf741b6111535442f9eef7397dd9d8d007125e",
-        "recruit_rename/recruit.c": "ba3af4d94aa29cb36998bf2ed89ac585d6ba50158276902626eca9af51de9d0d"
+        "recruit_rename/recruit.c": "743596a2194e53cd9196523f64531e6c4ab6a4e940a420ae0cf9e8a2159142d6"
       },
-      "tree_sha256": "b693f770cf1774e7159529438c22311c2d47a3b84e9bd9f3598b9da26fa065f0",
+      "tree_sha256": "ea9f09f5cf0814a67f54dd425d95e6c25c7b81e40025f428dcd02a8c57946d5b",
       "plugins": {
         "info": "info/tools/build_plugin_info.py",
         "fastskip": "fastskip/build.py",

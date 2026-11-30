@@ -5,11 +5,13 @@ build uses `--disable-cjk --disable-author --enable-recruit-rename` and needs
 only the retail ROM input. The CN build uses the native keyboard when built
 with `--disable-pinyin` and the pinyin keyboard when pinyin is enabled.
 
-During regular post-mission recruitment the editor opens with the recruit's
-name and portrait. Press START to confirm the draft, or SELECT to keep the
+During regular post-mission recruitment, inspect the candidate's job,
+equipment and stats, then choose Yes or No in the native offer. After Yes,
+the native scene adds the recruit, then the editor opens with their original
+name and portrait. Press START to confirm the draft or SELECT to keep the
 original name. While a pinyin spelling is in progress, SELECT pages through
-candidates and START waits for a candidate selection. Choosing No when
-the game asks whether to recruit the unit discards the draft.
+candidates and START waits for a candidate selection. After the keyboard
+closes, the scene shows the joined notice. Choosing No skips naming.
 
 After naming the clan in the opening story, the game offers to name each
 ordinary starting companion in order. Named story characters retain
@@ -31,6 +33,38 @@ The post-mission editor requests 108,692 bytes from the scene heap for its
 session, graphics backup and private editor pool. It restores the scene
 buffers and frees that allocation when the editor closes. If it cannot get
 the workspace, recruitment proceeds with the original name.
+
+Mission settlement creates a separate heap at `0x0200F390` and allocates
+the native 0xC600-byte scene first. The ordinary menu heap handle lies inside
+that scene. For this path the builder adds the compiled editor request to the
+native 0xC640-byte heap and checks the end against the resident name block.
+The editor verifies the settlement handle and first allocation before using
+that heap. Closing the keyboard frees the workspace on the same heap.
+
+The pub dispatch roster and contract text resolve the selected unit's alias
+at display time. Matching mission tokens and generating recruits still use
+the original name pool.
+
+To replay the two pub screens and native mission settlement on the SC pinyin
+build, supply the private regression fixtures and the interactive mGBA probe:
+
+```sh
+python3 tests/replay_recruit_settlement.py --probe /path/to/probe \
+  --rom /path/to/candidate.gba --save herb-source.sav --state before-settlement.ss1 \
+  --starter-state starter.ss1 --dispatch-save dispatch-renamed.sav --out /path/to/replay-output
+```
+
+The dispatch fixture transfers a starting companion and the alias accepted
+in the opening into a battery save with an available dispatch contract. The
+replay also types the name on the opening keyboard and verifies that the
+the same unit attributes and custom name in both fixtures. Each alias must
+match its unit’s original name and race. Add
+`--check-standard-frames` when replaying the standard 1.0.2 presentation
+profile to check the dispatch and archer join screenshots by hash. The
+settlement fixture starts after the final KO. The replay sets the pending
+mission ID and, for conditional offers, the RNG seed. Native code generates,
+names and admits each recruit. The probe calls the game's File 1 save routine
+and boots a fresh emulator from the resulting battery for every case.
 
 The opening queue reuses the native keyboard and frees each set of editor
 buffers before starting the next companion. Its own close path keeps the
@@ -102,15 +136,36 @@ suspend with only bank 0 can resume that message with the original name.
 Name-table entries can be shared by multiple units; the message owner is
 recorded only when the actual slot is known.
 The native sequence and checksum identify the exact save, and a separate CRC
-covers the name records. Each name belongs to the native roster slot and is
-checked against the unit's original name and race. The native roster copy
-replaces the slot's previous name after the player accepts the recruit.
+covers the name records.
+
+## Roster and dispatch names
+
+The plugin resolves a unit's display name from its physical slot in the
+24-record roster. Each slot has one 24-byte alias record with the original
+name ID, race, encoding and custom name. The renderer checks the original
+name and race and uses the alias if it can display its encoding. Physical
+slots distinguish recruits with identical original names and races.
+
+When a unit leaves the clan, the native roster compactor at `0x080891BC`
+moves later occupied records forward to fill gaps. The hook at `0x0808920A`
+follows each native copy. It validates the source alias against its unit,
+copies it to the destination, and clears the source. After compaction, the
+wrapper clears the aliases of all empty roster slots and refreshes the name
+cache. This covers departure of the last unit, which requires no copy.
+Recruitment clears the destination alias before opening the editor. Keeping
+the original name therefore leaves a reused slot's alias empty.
+
+Dismissal updates the in-memory records immediately. The next successful
+game save commits the remaining names in the existing bank-1 companion
+format, so an intact 128 KiB save can be carried forward. A save overwritten
+by an older build after the names disappeared needs a pre-dismissal backup
+to recover those names.
+
 The formation, deployment, battle and unit detail cards and the battle turn
-order use the same resolved name. Recruitment prompts use the pending draft
-until acceptance. Fixed-name units are outside the ordinary recruitment flow.
-The optional opening naming flow uses its own editor sequence.
-Native unit identifiers, protagonist naming and clan naming retain their
-original behavior.
+order use the same resolved name. The joined notice uses the accepted draft.
+Fixed-name units are outside the ordinary recruitment flow. The optional
+opening naming flow uses its own editor sequence. Native unit identifiers,
+protagonist naming and clan naming retain their original behavior.
 Names using the shared Latin letters and digits display in both ROMs. Other
 names remain in the save and display in the build whose font they use. The
 other build displays the recruit's original name.
@@ -123,6 +178,29 @@ as `PackBattleUnitStateValues`. The battle message queue also needs native
 references, since the shared text argument can persist in the save image.
 The build checks the original call instruction and patch conflicts for each
 entry in `UNIT_NAME_DISPLAY_CALLS`.
+
+## Dismissal and slot-reuse regression
+
+The standard CN 1.0.2 release was replayed in mGBA with a populated 128 KiB
+save. The dismissal suite checks removal before named recruits, removal of
+a named recruit in the middle or at the tail, and cancellation. It also
+covers two recruits with the same original name and race. The suite compares
+the surviving roster and alias records before dismissal, after the native
+save, and after a fresh emulator process loads the save.
+
+```sh
+python3 tests/replay_recruit_dismissal.py --probe /path/to/probe \
+  --rom /path/to/candidate.gba --save /path/to/fixture.sav \
+  --boot-keys /path/to/formation.keys --out /path/to/replay-output
+```
+
+The slot-reuse replay continued from the dismissal save into another mission.
+Enemy HP and the pending mission ID were set in the fixture for a quick
+victory and a deterministic recruit offer. The game accepted the candidate
+into the vacated slot through its normal recruitment UI. After an in-game
+save and cold load, both existing aliases survived in the rename and
+keep-original cases. The new unit displayed its chosen alias or its own
+original name, respectively.
 
 For testing, use a copy of a real late-game battery save with an empty roster
 slot. The controlled mGBA fixture enters the existing recruit scene with a

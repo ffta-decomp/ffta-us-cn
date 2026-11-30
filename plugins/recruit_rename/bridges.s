@@ -26,10 +26,17 @@ DialogBridge:
 BRIDGE IdentifyRecruitFlash, IdentifyRecruitFlashFar
 BRIDGE LoadBridge, LoadFar
 BRIDGE SaveBridge, SaveFar
+.section .join_notice_bridge,"ax",%progbits
+BRIDGE ShowRecruitJoinedBridge, ShowRecruitJoined
+.section .compact_roster_bridges,"ax",%progbits
+BRIDGE MoveRosterRecordBridge, MoveRosterRecord
+BRIDGE CompactRosterBridge, CompactRoster
 .section .opening_bridge,"ax",%progbits
 BRIDGE ClanNameBridge, ClanNameFar
 .section .commit_bridge,"ax",%progbits
 BRIDGE NameCommitBridge, ProgramWithNames
+.section .dispatch_text_bridge,"ax",%progbits
+BRIDGE DispatchNameTextBridge, DispatchNameTextFar
 .text
 .balign 2
 .global OriginalSave

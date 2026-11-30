@@ -24,6 +24,7 @@ enum {
     NATIVE_RECRUIT_SCENE_PTR = 0x03002818,
     NATIVE_SCENE_ALLOCATION_SIZE = 0x03000e54,
     SCENE_WORK_RAM_START = 0x0200f390,
+    SETTLEMENT_HEAP_HANDLE = 0x0200f38c,
     DISPLAY_SHADOW_ADDRESS = 0x03000940,
     KEYBOARD_SURFACE_A_ADDRESS = 0x030008b0,
     KEYBOARD_SURFACE_B_ADDRESS = 0x03000990,
@@ -48,6 +49,8 @@ enum {
     RESOLVE_UNIT_PORTRAIT_ADDRESS = 0x080cb928,
     NATIVE_DIALOG_TEXT_ADDRESS = 0x08018028,
     NATIVE_UNIT_FIELD_TEXT_ADDRESS = 0x080c7ea4,
+    NATIVE_TEXT_APPEND_ADDRESS = 0x08018c24,
+    NATIVE_ROSTER_COMPACT_ADDRESS = 0x080891bc,
     NATIVE_SAVE_SECTOR_LIST_ADDRESS = 0x0813b060,
     ORIGINAL_CLAN_NAMING = 0x0812b230,
     CREATE_SCENE_TASK = 0x08121b8c,
@@ -146,7 +149,7 @@ struct Runtime {
     u32 matching_names;
 };
 
-enum { FRESH, EDITING, OFFERED, JOINED };
+enum { FRESH, EDITING, ACCEPTED, JOINED };
 #define STATE ((struct Runtime *)STATE_ADDRESS)
 #define ROSTER ((const struct Unit *)FIRST_UNIT)
 /* The retail boot clear ends at 0x0203FC00. Keep all resident data below it. */
@@ -238,8 +241,8 @@ static u16 pool_id(const u8 *name)
     return 0;
 }
 
-/* Native units stay in their physical 24-record array even when the party
- * menu sorts its view. The index disambiguates identical recruit names. */
+/* Party sorting changes only the view. Native compaction moves the physical
+ * records and their aliases together. The index disambiguates identical names. */
 static unsigned roster_index(const struct Unit *unit)
 {
     /* 264 = 8 × 33; the multiplier is the inverse of 33 modulo 2^32. */
@@ -300,8 +303,6 @@ static void resolve_roster_name(unsigned index, const struct Unit *unit)
 __attribute__((noinline))
 static const u8 *display_name(const struct Unit *unit)
 {
-    if (STATE->candidate == unit && STATE->stage == OFFERED && STATE->draft[0])
-        return STATE->draft;
     if (STATE->names.magic == NAME_BLOCK_MAGIC && unit->kind == 1) {
         unsigned index = roster_index(unit);
         if (index < UNIT_COUNT && STATE->native_names[index] == unit->name) {
@@ -345,6 +346,11 @@ static struct EditorSession *reserve_editor_memory(const u8 *scene)
 {
     void *owner = MAIN_HEAP;
     const u8 *arena = RAM(const u8 *, NATIVE_SCENE_ARENA_PTR);
+    /* Mission settlement owns the scene as its first allocation. The
+     * ordinary menu heap handle falls inside that allocation in this mode. */
+    if ((u32)arena == SCENE_WORK_RAM_START + 20 &&
+        RAM(u32, SETTLEMENT_HEAP_HANDLE) == SCENE_WORK_RAM_START)
+        owner = (void *)SCENE_WORK_RAM_START;
     /* The recruit object is a suballocation of the native scene arena. */
     if ((u32)owner < SCENE_WORK_RAM_START || (u32)arena <= (u32)owner ||
         (u32)arena > STATE_ADDRESS - RECRUIT_SCENE_BYTES ||
@@ -643,83 +649,131 @@ static u32 recruit_editor(u32 task, struct NameEvent *event, struct NameEditor *
     return NATIVE(NAME_CALLBACK, u32, (u32, void *, void *))(task, event, editor);
 }
 
-void RecruitStep(u32 task, u8 *step)
+static unsigned begin_recruit_editor(void)
 {
     u8 *root = RAM(u8 *, NATIVE_RECRUIT_SCENE_PTR);
+    if ((u32)root < SCENE_WORK_RAM_START || (u32)root > STATE_ADDRESS - RECRUIT_SCENE_BYTES ||
+        RAM(u32, NATIVE_SCENE_ALLOCATION_SIZE) != RECRUIT_SCENE_BYTES)
+        return 0;
+    const struct Unit *unit = STATE->candidate;
+    u8 original[NAME_BYTES];
+    if (!supports_bank() || !prefill(original, unit->name))
+        return 0;
+    struct EditorSession *session = reserve_editor_memory(root);
+    if (!session)
+        return 0;
+    STATE->editor_session = session;
+    copy(session->original, original, NAME_BYTES);
+    clear(STATE->draft, NAME_BYTES);
+    clear(&session->event, sizeof(session->event));
+    clear(session->editor, sizeof(session->editor));
+    session->event.caller = STATE->editor_caller;
+    session->event.kind = 1;
+    transfer_graphics(session->graphics, 0);
+    clear_keyboard_maps(session);
+    copy_halfwords(session->palette, PALETTE_SHADOW, sizeof(session->palette));
+    copy(session->display, (const u8 *)DISPLAY_SHADOW_ADDRESS, sizeof(session->display));
+    copy(session->surface_a, (const u8 *)KEYBOARD_SURFACE_A_ADDRESS, sizeof(session->surface_a));
+    copy(session->surface_b, (const u8 *)KEYBOARD_SURFACE_B_ADDRESS, sizeof(session->surface_b));
+    RAM(u32, 0x030008b4) = 0x03000952;
+    RAM(u32, 0x030008b8) = 0x03000954;
+    RAM(u32, 0x03000994) = 0x03000956;
+    RAM(u32, 0x03000998) = 0x03000958;
+    RAM(u16, 0x03000946) = 0x5c08;
+    RAM(u16, 0x03000948) = 0x4a09;
+    for (unsigned i = 0; i < 4; ++i)
+        ((u16 *)0x03000952)[i] = 0;
+    /* Keep the native recruit wallpaper under the keyboard. */
+    RAM(u16, DISPLAY_SHADOW_ADDRESS) = 0x1d40;
+    STATE->stage = EDITING;
+    return 1;
+}
+
+enum {
+    RECRUIT_JOIN_NOTICE = 9,
+    RECRUIT_JOIN_WINDOW_OFFSET = 0x1d10,
+    RECRUIT_JOIN_MESSAGE = 22,
+    RECRUIT_JOIN_TILE_INDEX = 0x030d,
+};
+
+void ShowRecruitJoined(void *window)
+{
+    /* Native step 6 has already copied the unit. Defer its notice until
+     * naming is finished so the editor can use the native dialog system. */
+    if (STATE->stage != ACCEPTED)
+        ShowDialog(window, 1, RECRUIT_JOIN_MESSAGE,
+                   (const void *)KEYBOARD_SURFACE_B_ADDRESS, (const void *)0x03000e80,
+                   2, 6, 24, 4, RECRUIT_JOIN_TILE_INDEX);
+}
+
+static unsigned advance_recruit_editor(u32 task)
+{
     struct EditorSession *session = STATE->editor_session;
-    if (*step == 0 && (u32)root >= SCENE_WORK_RAM_START &&
-        (u32)root <= STATE_ADDRESS - RECRUIT_SCENE_BYTES &&
-        RAM(u32, NATIVE_SCENE_ALLOCATION_SIZE) == RECRUIT_SCENE_BYTES) {
-        const struct Unit *slot = RAM(const struct Unit *, LIVE_SAVE + 0x2c78);
-        const struct Unit *unit = RAM(const struct Unit *, (u32)root + 0x1d0c);
-        u8 original[NAME_BYTES];
-        if (STATE->stage == FRESH && (u32)slot >= FIRST_UNIT &&
-            (u32)slot < FIRST_UNIT + sizeof(*slot)*UNIT_COUNT && slot->kind == 0 &&
-            candidate_is_generic(unit) &&
-            supports_bank() && prefill(original, unit->name) &&
-            (session = reserve_editor_memory(root))) {
-            STATE->editor_session = session;
-            copy(session->original, original, NAME_BYTES);
-            clear(STATE->draft, NAME_BYTES);
-            clear(&session->event, sizeof(session->event));
-            clear(session->editor, sizeof(session->editor));
-            STATE->candidate = unit;
-            STATE->recruit_step = step;
-            session->event.caller = STATE->editor_caller;
-            session->event.kind = 1;
-            transfer_graphics(session->graphics, 0);
-            clear_keyboard_maps(session);
-            copy_halfwords(session->palette, PALETTE_SHADOW, sizeof(session->palette));
-            copy(session->display, (const u8 *)DISPLAY_SHADOW_ADDRESS, sizeof(session->display));
-            copy(session->surface_a, (const u8 *)KEYBOARD_SURFACE_A_ADDRESS, sizeof(session->surface_a));
-            copy(session->surface_b, (const u8 *)KEYBOARD_SURFACE_B_ADDRESS, sizeof(session->surface_b));
-            RAM(u32, 0x030008b4) = 0x03000952;
-            RAM(u32, 0x030008b8) = 0x03000954;
-            RAM(u32, 0x03000994) = 0x03000956;
-            RAM(u32, 0x03000998) = 0x03000958;
-            RAM(u16, 0x03000946) = 0x5c08;
-            RAM(u16, 0x03000948) = 0x4a09;
-            for (unsigned i = 0; i < 4; ++i)
-                ((u16 *)0x03000952)[i] = 0;
-            /* Keep the native recruit wallpaper under the keyboard. */
-            RAM(u16, DISPLAY_SHADOW_ADDRESS) = 0x1d40;
-            STATE->stage = EDITING;
-        }
-        if (STATE->stage == EDITING) {
-            void *old_main_heap = MAIN_HEAP;
-            void *old_window_heap = WINDOW_HEAP;
-            MAIN_HEAP = session->editor_heap;
-            WINDOW_HEAP = session->editor_heap;
-            recruit_editor(task, &session->event, (struct NameEditor *)session->editor);
-            MAIN_HEAP = old_main_heap;
-            WINDOW_HEAP = old_window_heap;
-            if (session->event.state >= 258 && session->event.state <= 264) {
-                copy_halfwords(PALETTE_SHADOW + 0xa0, (const u16 *)0x0894ed1c, 32);
-                copy_halfwords(PALETTE_SHADOW + 0xb0, (const u16 *)0x0841a0c0, 32);
-                copy_halfwords(PALETTE_SHADOW + 0x100, (const u16 *)0x08419d60, 32);
-                copy_halfwords(HARDWARE_PALETTE + 0xa0, PALETTE_SHADOW + 0xa0, 64);
-                copy_halfwords(HARDWARE_PALETTE + 0x100, PALETTE_SHADOW + 0x100, 32);
-            }
-            if (session->event.state == 0)
-                session->event.state = 256;
-            if (session->event.state != 3)
-                return;
-            copy((u8 *)DISPLAY_SHADOW_ADDRESS, session->display, sizeof(session->display));
-            copy((u8 *)KEYBOARD_SURFACE_A_ADDRESS, session->surface_a, sizeof(session->surface_a));
-            copy((u8 *)KEYBOARD_SURFACE_B_ADDRESS, session->surface_b, sizeof(session->surface_b));
-            transfer_graphics(session->graphics, 1);
-            copy_halfwords((u16 *)KEYBOARD_BLANK_TILE_VRAM, session->blank_tile, sizeof(session->blank_tile));
-            copy_halfwords(PALETTE_SHADOW, session->palette, sizeof(session->palette));
-            copy_halfwords(HARDWARE_PALETTE, session->palette, sizeof(session->palette));
-            HeapFree(session->owner_heap, session);
-            STATE->editor_session = 0;
-            STATE->stage = OFFERED;
-        }
+    void *old_main_heap = MAIN_HEAP;
+    void *old_window_heap = WINDOW_HEAP;
+    MAIN_HEAP = session->editor_heap;
+    WINDOW_HEAP = session->editor_heap;
+    recruit_editor(task, &session->event, (struct NameEditor *)session->editor);
+    MAIN_HEAP = old_main_heap;
+    WINDOW_HEAP = old_window_heap;
+    if (session->event.state >= 258 && session->event.state <= 264) {
+        copy_halfwords(PALETTE_SHADOW + 0xa0, (const u16 *)0x0894ed1c, 32);
+        copy_halfwords(PALETTE_SHADOW + 0xb0, (const u16 *)0x0841a0c0, 32);
+        copy_halfwords(PALETTE_SHADOW + 0x100, (const u16 *)0x08419d60, 32);
+        copy_halfwords(HARDWARE_PALETTE + 0xa0, PALETTE_SHADOW + 0xa0, 64);
+        copy_halfwords(HARDWARE_PALETTE + 0x100, PALETTE_SHADOW + 0x100, 32);
     }
+    if (session->event.state == 0)
+        session->event.state = 256;
+    if (session->event.state != 3)
+        return 0;
+    copy((u8 *)DISPLAY_SHADOW_ADDRESS, session->display, sizeof(session->display));
+    copy((u8 *)KEYBOARD_SURFACE_A_ADDRESS, session->surface_a, sizeof(session->surface_a));
+    copy((u8 *)KEYBOARD_SURFACE_B_ADDRESS, session->surface_b, sizeof(session->surface_b));
+    transfer_graphics(session->graphics, 1);
+    copy_halfwords((u16 *)KEYBOARD_BLANK_TILE_VRAM, session->blank_tile, sizeof(session->blank_tile));
+    copy_halfwords(PALETTE_SHADOW, session->palette, sizeof(session->palette));
+    copy_halfwords(HARDWARE_PALETTE, session->palette, sizeof(session->palette));
+    HeapFree(session->owner_heap, session);
+    STATE->editor_session = 0;
+    return 1;
+}
+
+static void finish_recruit_naming(u8 step)
+{
+    const struct Unit *unit = STATE->candidate;
+    unsigned index = roster_index(unit);
+    if (STATE->draft[0] && index < UNIT_COUNT) {
+        struct Alias *alias = &STATE->names.aliases[index];
+        alias->name_id = pool_id(unit->name);
+        alias->race = unit->race;
+        alias->encoding = NAME_ENCODING;
+        copy(alias->name, STATE->draft, NAME_BYTES);
+        resolve_roster_name(index, unit);
+    }
+    STATE->candidate = 0;
+    STATE->stage = JOINED;
+    if (step == RECRUIT_JOIN_NOTICE)
+        ShowRecruitJoined(RAM(u8 *, NATIVE_RECRUIT_SCENE_PTR) + RECRUIT_JOIN_WINDOW_OFFSET);
+}
+
+void RecruitStep(u32 task, u8 *step)
+{
     if (*step == 254 || *step == 255) {
         STATE->candidate = 0;
         STATE->recruit_step = 0;
         STATE->stage = FRESH;
+    } else {
+        STATE->recruit_step = step;
+        if (STATE->stage == ACCEPTED && !begin_recruit_editor()) {
+            finish_recruit_naming(*step);
+            return;
+        }
+        if (STATE->stage == EDITING) {
+            if (advance_recruit_editor(task))
+                finish_recruit_naming(*step);
+            return;
+        }
     }
     OriginalRecruit(task, step);
 }
@@ -729,26 +783,19 @@ void *RecruitAccepted(void *destination, const void *source, unsigned bytes)
     CopyRecord(destination, source, bytes);
     const struct Unit *unit = destination;
     unsigned index = roster_index(unit);
-    if (index < UNIT_COUNT) {
-        if (STATE->names.magic != NAME_BLOCK_MAGIC) {
-            clear(&STATE->names, sizeof(STATE->names));
-            STATE->names.magic = NAME_BLOCK_MAGIC;
-        }
-        struct Alias *alias = &STATE->names.aliases[index];
-        clear(alias, sizeof(*alias));
-        if (candidate_is_generic(source) && STATE->candidate == source && STATE->stage == OFFERED) {
-            STATE->stage = JOINED;
-            if (STATE->draft[0]) {
-                alias->name_id = pool_id(unit->name);
-                alias->race = unit->race;
-                alias->encoding = NAME_ENCODING;
-                copy(alias->name, STATE->draft, NAME_BYTES);
-            }
-        }
+    if (index >= UNIT_COUNT)
+        return destination;
+    if (STATE->names.magic != NAME_BLOCK_MAGIC) {
+        clear(&STATE->names, sizeof(STATE->names));
+        STATE->names.magic = NAME_BLOCK_MAGIC;
     }
-    if (index < UNIT_COUNT)
-        resolve_roster_name(index, unit);
-    STATE->candidate = 0;
+    clear(&STATE->names.aliases[index], sizeof(STATE->names.aliases[index]));
+    resolve_roster_name(index, unit);
+    if (candidate_is_generic(source)) {
+        clear(STATE->draft, NAME_BYTES);
+        STATE->candidate = unit;
+        STATE->stage = ACCEPTED;
+    }
     return destination;
 }
 
@@ -770,22 +817,16 @@ const u8 *RecruitDialog(void *context, u32 page, u16 *index, u8 *flags)
         context, page, index, flags);
     if (!STATE->recruit_step)
         return original;
-    const unsigned welcome = message == 21 && STATE->stage == OFFERED && *STATE->recruit_step == 2;
-    const unsigned joined = message == 22 && STATE->stage == JOINED &&
-                            (*STATE->recruit_step == 6 || *STATE->recruit_step == 7);
-    if (page != 1 || !STATE->draft[0] || !(welcome || joined))
+    const unsigned joined = message == RECRUIT_JOIN_MESSAGE && STATE->stage == JOINED &&
+                            *STATE->recruit_step == RECRUIT_JOIN_NOTICE;
+    if (page != 1 || !STATE->draft[0] || !joined)
         return original;
 
     STATE->dialog[0] = 2;
-    STATE->dialog[1] = welcome ? 0x20 : 0x10;
+    STATE->dialog[1] = 0x10;
     u8 *out = (u8 *)&STATE->dialog[2];
-    if (welcome)
-        out = append_tokens(out, recruit_question_prefix);
     out = append_tokens(out, STATE->draft);
-    if (welcome)
-        copy(out, recruit_question_suffix, sizeof(recruit_question_suffix));
-    else
-        copy(out, recruit_joined_suffix, sizeof(recruit_joined_suffix));
+    copy(out, recruit_joined_suffix, sizeof(recruit_joined_suffix));
     *index = 0;
     return (const u8 *)STATE->dialog;
 }
@@ -796,6 +837,11 @@ const u8 *RenderNameFar(const struct Unit *unit, u8 field)
     if (field == 0)
         return display_name(unit);
     return NATIVE(NATIVE_UNIT_FIELD_TEXT_ADDRESS, const u8 *, (const struct Unit *, u8))(unit, field);
+}
+
+void DispatchNameTextFar(void *out, const struct Unit *unit)
+{
+    NATIVE(NATIVE_TEXT_APPEND_ADDRESS, void, (void *, const u8 *))(out, display_name(unit));
 }
 
 
@@ -1186,4 +1232,40 @@ u32 LoadFar(u8 slot, u8 *image)
 u32 SaveFar(u8 slot, u8 *image)
 {
     return recruit_save(slot, image, (u32)__builtin_return_address(0) == ENDING_FILE_RETURN);
+}
+
+/* Appended after the earlier executable sections so a suspended naming
+ * task retains its native callback address across this update. */
+__attribute__((section(".roster_compaction")))
+void *MoveRosterRecord(void *destination, const void *source, unsigned bytes)
+{
+    if (STATE->names.magic == NAME_BLOCK_MAGIC) {
+        unsigned to = roster_index(destination);
+        unsigned from = roster_index(source);
+        if (bytes == sizeof(struct Unit) && to < from && from < UNIT_COUNT) {
+            struct Alias *target = &STATE->names.aliases[to];
+            struct Alias *alias = &STATE->names.aliases[from];
+            if (alias_matches(alias, source))
+                copy((u8 *)target, (const u8 *)alias, sizeof(*target));
+            else
+                clear(target, sizeof(*target));
+            clear(alias, sizeof(*alias));
+        }
+    }
+    return CopyRecord(destination, source, bytes);
+}
+
+__attribute__((section(".roster_compaction")))
+void CompactRoster(void)
+{
+    NATIVE(NATIVE_ROSTER_COMPACT_ADDRESS, void, (void))();
+    if (STATE->names.magic != NAME_BLOCK_MAGIC)
+        return;
+    for (unsigned index = 1; index < UNIT_COUNT; ++index) {
+        const struct Unit *unit = &ROSTER[index];
+        /* Dismissing the last unit does not go through the copy hook. */
+        if (!unit->kind)
+            clear(&STATE->names.aliases[index], sizeof(struct Alias));
+        resolve_roster_name(index, unit);
+    }
 }
