@@ -24,3 +24,20 @@ Run the isolated build checks with the original, unmodified US dump:
 ```sh
 python3 tests/check_release_resources.py --retail /path/to/ffta-us.gba
 ```
+
+## Window lifetime in fix9
+
+The US window routine at 08017180 passes the clipped width to the descriptor
+writer at 08016E88. Buffered menus use the original layer, source dimensions
+and text slot to identify the window throughout an animation. Inventory,
+character status and file selection can release their own headings on native
+close or replacement. This avoids searching the background maps during
+these transitions. Shared layouts keep the reference check. New fixed
+layouts require evidence of exclusive ownership, including hidden references.
+
+The map return at 080312F0, calendar at 08057BEC and item prompts at
+08137EC4 previously decoded the US graphics again. The release builder
+routes those loads to the same localized data as the initial load. It
+preserves each destination, transfer count and calendar slice. This fix
+also applies with native-height headings. It does not change the separate
+reference-ROM workflow.

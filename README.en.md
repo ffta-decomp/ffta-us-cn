@@ -2,9 +2,9 @@
 
 [简体中文](README.md) | English
 
-## Rebuild 1.0.8fix7 from release resources
+## Rebuild 1.0.8fix9 from release resources
 
-Download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip) to the repository root. Bring your own US retail dump and Python 3.10 or newer. Extraction should produce `resource/translation.ips`. No decomp checkout, private project or font installation is required. Only an unmodified US retail ROM is accepted. Translated ROMs cannot be used as the base.
+Download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix9-resources/resource.zip) to the repository root. Bring your own US retail dump and Python 3.10 or newer. Extraction should produce `resource/translation.ips`. No decomp checkout, private project or font installation is required. Only an unmodified US retail ROM is accepted. Translated ROMs cannot be used as the base.
 
 ```sh
 python3 -m zipfile -e resource.zip .
@@ -14,6 +14,8 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 Use `Clean` for 64 KiB saves or `Plus` for 128 KiB saves. Both include WenQuanYi bitmap text. Add `--no-menu-titles` to disable the default 10px headings or `--ips` to produce a standalone patch in `build/`. Never apply individual resource layers directly to a ROM.
 
 The [10px menu](engine/menu_titles/README.md) requires ARM-capable clang, ld.lld, arm-none-eabi-objcopy and arm-none-eabi-nm. Missing or corrupt assets stop the build. Use --no-menu-titles explicitly to build with Python and the base resources alone. Use the matching archive for this checkout.
+
+Fix9 addresses flashes during party and file navigation, keeps map labels localized after reading a mission, and updates the day and save progress captions. The graphics reload fix remains active with native-height headings.
 
 The source development workflow below is separate.
 
@@ -42,7 +44,7 @@ One plugin project may export multiple plugins through a file-list manifest;
 local plugins are read directly from `plugins/`, while pinned Git projects
 are imported into `vendor/plugins/`. Only declared files are consumed. See [project layout](docs/plugin-projects.md).
 
-## Translation and contributor credits for 1.0.8fix7
+## Translation and contributor credits for 1.0.8fix9
 
 - **US Chinese v1.1 translation team** supplied the underlying Chinese dialogue, mission, menu, item and ability text, character encoding, original localized art and Chinese display support. See the original v1.1 credits for individual roles.
 - **隼** created Hack 1.2. This release incorporates its translation revisions, associated pointer tables and additions in 16 formerly blank glyph slots. The import excludes gameplay, save, shop, growth, AP and fixed-name changes.
