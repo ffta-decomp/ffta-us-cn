@@ -28,3 +28,6 @@ vendor/plugins/
 
 # External Git checkouts are fetched from config/dependencies.lock.json.
 /vendor/
+
+# Unpacked public release inputs
+/resource/

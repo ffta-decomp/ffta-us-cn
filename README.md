@@ -2,6 +2,19 @@
 
 简体中文 | [English](README.en.md)
 
+## 用发布资源构建 1.0.8fix7
+
+下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。解包后应能看到 `resource/menu-10px.ips`。无需私库、原始字体或 ARM 工具链。
+
+```sh
+python3 -m zipfile -e resource.zip .
+python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Clean
+```
+
+纯净版用 `Clean`（64 KB 存档），增强版用 `Plus`（128 KB 存档）。默认开启 10px 菜单标题，追加 `--no-menu-titles` 保留原高度。正文使用文泉驿点阵字形。输出在 `build/`，追加 `--ips` 可改为生成独立补丁。不要把资源目录里的单个文件直接打到 ROM 上。
+
+此入口复现发布版。下方的源码开发流程独立运行。
+
 **《最终幻想战略版 Advance》（FFTA）GBA 美版的汉化构建与插件模板。**
 
 本项目以美版汉化 v1.1 为基础，集成拼音命名、串行通信超时修复和标题菜单 Info。你可以直接构建默认版本，也可以 fork 后在 `plugins/` 中添加自己的插件。

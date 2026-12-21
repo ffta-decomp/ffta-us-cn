@@ -5,6 +5,16 @@ resource-loading extensions, pinyin naming, build profiles and packaging.
 Keep source and documentation in English, except the root README: `README.md`
 defaults to Simplified Chinese and `README.en.md` provides English.
 
+## Rebuild a published edition
+
+For the published Chinese release, use tools/build_from_resources.py.
+If resource/menu-10px.ips is absent, download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip)
+and verify its SHA-256 against the archive field in config/release-resources.json.
+Extract at the repository root with `python3 -m zipfile -e resource.zip .`.
+Use resource/ directly. Do not nest a version folder or overwrite user edits.
+Pass the user's US dump explicitly with --retail and choose --edition Clean
+or --edition Plus. Keep the extracted files and generated ROMs outside Git.
+
 ## Vendor is immutable
 
 **Never modify code or files under `vendor/`.** Do not patch dependencies,

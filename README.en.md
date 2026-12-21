@@ -2,6 +2,19 @@
 
 [简体中文](README.md) | English
 
+## Rebuild 1.0.8fix7 from release resources
+
+Download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) to the repository root. Bring your own US retail dump and Python 3.10 or newer. Extraction should produce `resource/menu-10px.ips`. No private checkout, font installation or ARM toolchain is required.
+
+```sh
+python3 -m zipfile -e resource.zip .
+python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Clean
+```
+
+Use `Clean` for 64 KiB saves or `Plus` for 128 KiB saves. Both include WenQuanYi bitmap text. Add `--no-menu-titles` to disable the default 10px headings or `--ips` to produce a standalone patch in `build/`. Never apply individual resource layers directly to a ROM.
+
+The source development workflow below is separate.
+
 Optional Chinese and pinyin naming extensions for Final Fantasy Tactics Advance
 US, built jointly with pinned decomp source dependencies. **CN and pinyin are
 both enabled by default.** The serial counter timeout fix also defaults on for
