@@ -40,6 +40,16 @@ One plugin project may export multiple plugins through a file-list manifest;
 local plugins are read directly from `plugins/`, while pinned Git projects
 are imported into `vendor/plugins/`. Only declared files are consumed. See [project layout](docs/plugin-projects.md).
 
+## Translation and contributor credits for 1.0.8fix7
+
+- **US Chinese v1.1 translation team** supplied the underlying Chinese dialogue, mission, menu, item and ability text, character encoding, original localized art and Chinese display support. See the original v1.1 credits for individual roles.
+- **隼** created Hack 1.2. This release incorporates its translation revisions, associated pointer tables and additions in 16 formerly blank glyph slots. The import excludes gameplay, save, shop, growth, AP and fixed-name changes.
+- **BHE** integrated the release and corrected Antlion, Throw Knife help, the formation label, five empty Totema descriptions and 128 empty mission descriptions. Both editions add typography, localized UI art, optional 10px headings, Info and solo access to selected multiplayer missions. Plus adds pinyin, recruit naming, 128 KiB saves, animation speed, turn order and mod options.
+- **闲王小周周** contributed the communication fix. Only Plus incorporates the serial timeout adjustment. Solo mission access is separate.
+- **WenQuanYi Bitmap Song** supplies body glyphs. **Fusion Pixel** supplies lettering for selected images and menu headings. See `resource/licenses/` for font authors and terms. Thanks to 臻境神游, willzyjno1 and other players for testing and reporting issues.
+
+In resource.zip, the edition-specific `clean-translation.ips` and `plus-translation.ips` combine inherited v1.1 data, subsequent revisions and runtime code. They do not identify authors per line or reproduce unmodified v1.1 alone. Each edition has a corresponding glyph layer. Both share `localized-ui.ips` and the optional `menu-10px.ips` graphics and window code.
+
 ## Fork and add a plugin
 
 Fork this repository, copy `examples/plugin-template/build.py` into
