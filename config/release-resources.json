@@ -4,39 +4,44 @@
   "editions": {
     "Clean": {
       "layers": [
-        "clean-translation.ips",
+        "clean-runtime.ips",
         "clean-glyphs-wqy.ips",
         "localized-ui.ips"
       ],
-      "menu": "menu-10px.ips",
       "native": "d03c3b62e25cccf8d49ae4836d86c6fdf14984c3cac1311dab52ee20cd51ea88",
       "raised": "40109017a278c5e83b6848002547b3ccbcebb4e78aed5fce26a07f71262b9256"
     },
     "Plus": {
       "layers": [
-        "plus-translation.ips",
+        "plus-runtime.ips",
         "plus-glyphs-wqy.ips",
         "localized-ui.ips"
       ],
-      "menu": "menu-10px.ips",
       "native": "ec04333be9299468ee43d7615a1fd47f08309d4403a89940e3dfc6b1167b9811",
       "raised": "44a3044fe61bf8767a1ebcca6920a940e2f3b9d4fdc71d59573305b29f31cf1d"
     }
   },
   "files": {
+    "README.txt": "63d9903e237077c6f75d960dd2fff3301a86e9a3fc116d3be3129d9740ad7fb2",
     "clean-glyphs-wqy.ips": "4bfb8f802d9cc656c989c44eb4321031abd4b08ae112b5a105bbf088b5f8754f",
-    "localized-ui.ips": "eb04db9d481f41babef692576d7bb67776c0e946c1f5fa88a6cb0eae241fe050",
-    "menu-10px.ips": "e5974499a4ed9945b1abaa1059689371f444480edaadcdf28697afcc0d0a6a15",
-    "clean-translation.ips": "7caeb079e2a1d8159e4a027f1046445437e6441d6ac96052a381d0e2617023cf",
-    "plus-glyphs-wqy.ips": "c079b63462f4bf1222fef736056e2086e0df191b8ca91d79a49863f5ffefdfd8",
-    "plus-translation.ips": "22d861f68f38604cf75f55b2aeca9e514b61d15f5c13316019c55ac11fdd238f",
-    "README.txt": "6c94ca3fe31af7021dfefe0a62c11b04f3c9f869d2353ce82028c178e7a4e1b0",
+    "clean-runtime.ips": "330537cebbcb33eb8c3b3c7a398cca41b343f35b350d259a853bf13989b8788b",
     "licenses/FusionPixel/OFL.txt": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
     "licenses/WenQuanYi/AUTHORS": "19004996468f89a55f43a72d7ad9d3b82802819da38bc66c2bb8c5b1cd83e076",
     "licenses/WenQuanYi/COPYING": "871c2a85e6bbf7bec65043820b706a265ed95d4e58c577fbb2c9f60c39c26ca7",
     "licenses/WenQuanYi/README": "eb14744af5dce390aef7e9ea6703f2025f8f5833c79dfb1332b5178b87a12c6e",
-    "licenses/WenQuanYi/source.json": "eab2fd109f0cbcefb9c44675f355e20315a9ee9e321476bee013e47efd7f8467"
+    "licenses/WenQuanYi/source.json": "eab2fd109f0cbcefb9c44675f355e20315a9ee9e321476bee013e47efd7f8467",
+    "localized-ui.ips": "eb04db9d481f41babef692576d7bb67776c0e946c1f5fa88a6cb0eae241fe050",
+    "menu-10px.4bpp": "63bc3c286db202f6f866b89fa07d0871ec8730078df396f1b8d5bc2c05eeaef5",
+    "menu-laws.ips": "b9e4fa0c14334704205375244105e9866080a35f6bcc86da9711910059301132",
+    "plus-glyphs-wqy.ips": "c079b63462f4bf1222fef736056e2086e0df191b8ca91d79a49863f5ffefdfd8",
+    "plus-runtime.ips": "85a33fbeab8b3850d6104b9828a739f8227f55839672e162c23d0b66108f72ba",
+    "translation.ips": "81b7a4f1166d251b867725ddd56a174c07b0772c2b2a46fe1f6535bbc5116f16"
   },
-  "archive": "b6641a64d80df9319594cd0d284663b4a378ee24dc633c087b6d69c355b18922",
-  "tag": "v1.0.8fix7-resources"
+  "archive": "188571feb9ead33712ee4ae978e38431c37ae2fb97c92e8008773fa0fde1b007",
+  "tag": "v1.0.8fix7-resources.2",
+  "translation": "translation.ips",
+  "menu": [
+    "menu-10px.4bpp",
+    "menu-laws.ips"
+  ]
 }

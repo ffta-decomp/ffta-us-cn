@@ -4,7 +4,7 @@
 
 ## 用发布资源构建 1.0.8fix7
 
-下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。解包后应能看到 `resource/menu-10px.ips`。发行版构建不依赖 decomp 仓库、私库、原始字体或 ARM 工具链。只接受未修改的美版原版 ROM，不能用已有汉化版代替。
+下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。两版共用 `resource/translation.ips`，不依赖 decomp 仓库、私库或原始字体。只接受未修改的美版原版 ROM，不能用已有汉化版代替。
 
 ```sh
 python3 -m zipfile -e resource.zip .
@@ -12,6 +12,8 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 ```
 
 纯净版用 `Clean`（64 KB 存档），增强版用 `Plus`（128 KB 存档）。默认开启 10px 菜单标题，追加 `--no-menu-titles` 保留原高度。正文使用文泉驿点阵字形。输出在 `build/`，追加 `--ips` 可改为生成独立补丁。不要把资源目录里的单个文件直接打到 ROM 上。
+
+默认从 [公开 C 源码](engine/menu_titles/windows.c) 编译菜单，需要支持 ARM 的 clang、ld.lld、arm-none-eabi-objcopy 和 arm-none-eabi-nm。菜单资源缺失或损坏时构建会报错。请补齐资源，或明确加上 `--no-menu-titles`，仅用 Python 和基础资源构建。旧资源包和新版脚本不能混用。工具版本与源码修改说明见[菜单构建文档](engine/menu_titles/README.md)。
 
 此入口复现发布版。下方的源码开发流程独立运行。
 
@@ -35,14 +37,15 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 
 ### 资源包里有哪些文件
 
-[resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) 解压后，以下文件位于 `resource/`。
+[resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip) 解压后，以下文件位于 `resource/`。
 
 | 文件 | 内容 |
 | --- | --- |
-| `clean-translation.ips`、`plus-translation.ips` | 按版型二选一。包含沿用的 v1.1 数据、隼的汉化修订、BHE 后续修订及该版程序和功能补丁。Plus 还包含上述通信修正。 |
+| `translation.ips` | Clean 和 Plus 共用的基础文本补丁。合并 v1.1 译文、隼 Hack 1.2 文本修订、BHE 勘误及相关共用文本指针。 |
+| `clean-runtime.ips`、`plus-runtime.ips` | 版型配套数据和预编译功能，含中文显示支持。Plus 另含上述通信修正及增强功能。 |
 | `clean-glyphs-wqy.ips`、`plus-glyphs-wqy.ips` | 对应版型的成品字形数据，含文泉驿字形。 |
 | `localized-ui.ips` | 两版共用的汉化界面资源及配套数据。 |
-| `menu-10px.ips` | 两版共用的可选大字标题贴图、窗口绘制代码和法则标题布局。 |
+| `menu-10px.4bpp`、`menu-laws.ips` | 两版共用的标题贴图和法则界面数据。窗口绘制程序在本地编译。 |
 
 这些文件按构建用途拆分。同一条译文可能经过多人修订，差分文件没有逐句署名。文件名中的 translation 不代表独立译稿，不能从中单独还原未经修订的 v1.1，也不能把全部译文归给整合者。
 

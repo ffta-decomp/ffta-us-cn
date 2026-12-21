@@ -7,17 +7,20 @@ defaults to Simplified Chinese and `README.en.md` provides English.
 
 ## Rebuild a published edition
 
-For a release build, use Python 3.10+ and only the standard library. Run from
-the repository root. This path needs no vendor checkout, compiler, installed
-fonts, private project, or earlier translated ROM. The vendor and development
-build instructions below apply to source development only.
+Run from the repository root with Python 3.10+. No vendor checkout,
+installed fonts, private project or earlier translated ROM is needed.
+The default 10px menu compiles engine/menu_titles/windows.c with clang
+(ARM target), ld.lld, arm-none-eabi-objcopy and arm-none-eabi-nm.
+Only explicit --no-menu-titles builds require Python alone. Do not silently
+disable the menu, substitute old IPS files or use --development-menu for
+a release. A missing or invalid resource must stop the requested build.
 
 1. Use the unmodified US retail dump explicitly supplied by the user.
    It is the only ROM input. A translated or previously patched ROM cannot
    substitute for it. The retail digest is pinned in the manifest. Never search for
    ROMs. Keep inputs, outputs and saves local. Never print binary contents.
 2. Prefer the user's already downloaded archive or unpacked resource directory.
-   If neither is available, fetch [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip).
+   If neither is available, fetch [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip).
    Use the matching release tag from config/release-resources.json.
 3. For a ZIP, set PACK to its path. Verify before extracting. The archive
    already contains resource/. Extract into the repository root once.
@@ -36,7 +39,8 @@ PYTHON
 ```
 
 Only after a successful check, run `python3 -m zipfile -e "$PACK" .`.
-Confirm resource/menu-10px.ips exists. For already unpacked resources the
+Confirm resource/translation.ips exists. The default build also requires
+resource/menu-10px.4bpp and resource/menu-laws.ips. For already unpacked resources the
 builder checks each requested layer directly.
 
 4. Set ROM to the supplied dump path. Run the requested command(s).
