@@ -7,13 +7,54 @@ defaults to Simplified Chinese and `README.en.md` provides English.
 
 ## Rebuild a published edition
 
-For the published Chinese release, use tools/build_from_resources.py.
-If resource/menu-10px.ips is absent, download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip)
-and verify its SHA-256 against the archive field in config/release-resources.json.
-Extract at the repository root with `python3 -m zipfile -e resource.zip .`.
-Use resource/ directly. Do not nest a version folder or overwrite user edits.
-Pass the user's US dump explicitly with --retail and choose --edition Clean
-or --edition Plus. Keep the extracted files and generated ROMs outside Git.
+For a release build, use Python 3.10+ and only the standard library. Run from
+the repository root. This path needs no vendor checkout, compiler, installed
+fonts, private project, or earlier translated ROM. The vendor and development
+build instructions below apply to source development only.
+
+1. Use the unmodified US retail dump explicitly supplied by the user.
+   It is the only ROM input. A translated or previously patched ROM cannot
+   substitute for it. The retail digest is pinned in the manifest. Never search for
+   ROMs. Keep inputs, outputs and saves local. Never print binary contents.
+2. Prefer the user's already downloaded archive or unpacked resource directory.
+   If neither is available, fetch [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip).
+   Use the matching release tag from config/release-resources.json.
+3. For a ZIP, set PACK to its path. Verify before extracting. The archive
+   already contains resource/. Extract into the repository root once.
+   Do not extract into resource/resource/ or create a version directory.
+   If resource/ exists, reuse matching files or use a fresh checkout. Never
+   overwrite a different release or a user's edits.
+
+```sh
+python3 - "$PACK" <<'PYTHON'
+import hashlib, json, sys
+from pathlib import Path
+expected = json.loads(Path("config/release-resources.json").read_text())["archive"]
+if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != expected:
+    raise SystemExit("Release archive SHA-256 mismatch")
+PYTHON
+```
+
+Only after a successful check, run `python3 -m zipfile -e "$PACK" .`.
+Confirm resource/menu-10px.ips exists. For already unpacked resources the
+builder checks each requested layer directly.
+
+4. Set ROM to the supplied dump path. Run the requested command(s).
+
+```sh
+python3 tools/build_from_resources.py --retail "$ROM" --edition Clean
+python3 tools/build_from_resources.py --retail "$ROM" --edition Plus
+```
+
+Both use 10px headings by default. Add --no-menu-titles for native height
+or --ips for a standalone patch. Individual resource layers are not standalone.
+Use --output DIR for a fresh directory if an output already exists.
+
+5. Report each output path and SHA-256. Compare ROMs with the edition's
+   raised or native digest in config/release-resources.json. On mismatch,
+   stop and report the failing input. Never change the pinned hashes to pass.
+   Clean uses 64 KiB saves and Plus uses 128 KiB. A matched build does not
+   establish emulator, hardware or save compatibility.
 
 ## Vendor is immutable
 

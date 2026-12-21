@@ -4,7 +4,7 @@
 
 ## 用发布资源构建 1.0.8fix7
 
-下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。解包后应能看到 `resource/menu-10px.ips`。无需私库、原始字体或 ARM 工具链。
+下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。解包后应能看到 `resource/menu-10px.ips`。发行版构建不依赖 decomp 仓库、私库、原始字体或 ARM 工具链。只接受未修改的美版原版 ROM，不能用已有汉化版代替。
 
 ```sh
 python3 -m zipfile -e resource.zip .

@@ -4,7 +4,7 @@
 
 ## Rebuild 1.0.8fix7 from release resources
 
-Download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) to the repository root. Bring your own US retail dump and Python 3.10 or newer. Extraction should produce `resource/menu-10px.ips`. No private checkout, font installation or ARM toolchain is required.
+Download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources/resource.zip) to the repository root. Bring your own US retail dump and Python 3.10 or newer. Extraction should produce `resource/menu-10px.ips`. No decomp or private checkout, font installation or ARM toolchain is required. Only an unmodified US retail ROM is accepted. Translated ROMs cannot be used as the base.
 
 ```sh
 python3 -m zipfile -e resource.zip .
