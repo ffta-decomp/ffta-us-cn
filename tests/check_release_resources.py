@@ -23,6 +23,7 @@ def main():
         for name in (
             "config/release-resources.json",
             "tools/ips_patch.py",
+            "tools/localized_ui.py",
             "tools/build_from_resources.py",
             "engine/menu_titles/build.py",
             "engine/menu_titles/windows.c",

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from ips_patch import apply_patch, encode_patch
+from localized_ui import install_reloads
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCE = ROOT / "resource"
@@ -75,6 +76,11 @@ def main():
         result = retail
         for layer in layers:
             result = apply_patch(result, layer)
+        result = install_reloads(result)
+        stamp = edition["build_id"].encode("ascii") + b"\0"
+        if len(stamp) > 32 or result[-32:] != b"\xff" * 32:
+            raise ValueError("Invalid or occupied build identifier field")
+        result = result[:-32] + stamp.ljust(32, b"\xff")
         check(result, edition["native"], "base edition")
         if args.menu_titles:
             result = with_titles(result)

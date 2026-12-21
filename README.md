@@ -2,9 +2,9 @@
 
 简体中文 | [English](README.en.md)
 
-## 用发布资源构建 1.0.8fix7
+## 用发布资源构建 1.0.8fix9
 
-下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。两版共用 `resource/translation.ips`，不依赖 decomp 仓库、私库或原始字体。只接受未修改的美版原版 ROM，不能用已有汉化版代替。
+下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix9-resources/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。两版共用 `resource/translation.ips`，不依赖 decomp 仓库、私库或原始字体。只接受未修改的美版原版 ROM，不能用已有汉化版代替。
 
 ```sh
 python3 -m zipfile -e resource.zip .
@@ -15,7 +15,9 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 
 默认从 [公开 C 源码](engine/menu_titles/windows.c) 编译菜单，需要支持 ARM 的 clang、ld.lld、arm-none-eabi-objcopy 和 arm-none-eabi-nm。菜单资源缺失或损坏时构建会报错。请补齐资源，或明确加上 `--no-menu-titles`，仅用 Python 和基础资源构建。旧资源包和新版脚本不能混用。工具版本与源码修改说明见[菜单构建文档](engine/menu_titles/README.md)。
 
-此入口复现发布版。下方的源码开发流程独立运行。
+本版修复了整备和读档切换时的顶部闪白、查看任务后界面恢复英文的问题，并更新了「天」和「任务进度」贴图。关闭大字菜单也会保留贴图重载修复。
+
+当前主干在 fix9 上进一步优化了商店和酒吧的贴片回收，输出标为 `1.0.8fix9-menu`。如需逐字节复现网盘 fix9，请使用 [fix9 发布时的源码](https://github.com/ffta-decomp/ffta-us-cn/tree/36b9c03) 和同一份资源包。下方的源码开发流程独立运行。
 
 **《最终幻想战略版 Advance》（FFTA）GBA 美版的汉化构建与插件模板。**
 
@@ -23,7 +25,7 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 
 **默认输出为 16 MiB ROM；也提供精确复现汉化参考版的构建模式。** 游戏 ROM 由用户自行提供，不随源码分发。
 
-## 1.0.8fix7 汉化来源与贡献
+## 1.0.8fix9 汉化来源与贡献
 
 **美版汉化 v1.1 汉化组**完成了本版沿用的基础中文翻译，包括剧情、任务、菜单、道具和技能等文本，以及原有字库编码、汉化图像和中文显示支持。原汉化组的具体分工与署名以 v1.1 原版记录为准。
 
@@ -37,7 +39,7 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 
 ### 资源包里有哪些文件
 
-[resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip) 解压后，以下文件位于 `resource/`。
+[resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix9-resources/resource.zip) 解压后，以下文件位于 `resource/`。
 
 | 文件 | 内容 |
 | --- | --- |
