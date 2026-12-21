@@ -41,3 +41,24 @@ routes those loads to the same localized data as the initial load. It
 preserves each destination, transfer count and calendar slice. This fix
 also applies with native-height headings. It does not change the separate
 reference-ROM workflow.
+
+## Shop and pub ownership after fix9
+
+On background maps 11 and 10 the native town windows replace each other.
+Use their descriptor pair throughout the animation. At width zero release
+only tiles that still match the closing window's artwork. The shop count
+writer at 08070120 shares the stock window's lifetime.
+
+| First descriptor | Second descriptor | Released artwork |
+| --- | --- | --- |
+| 0 | 12 | In use, total and price |
+| 10 | 12 | List, price and edges |
+| 24 or 27 | 0 | Local edge pair at tile 78 |
+| 3, 10, 25 or 28 | 0 | Matching heading and edges |
+
+In mGBA, the shop and pub replays dropped from three and eight background
+reference checks respectively to zero. An external probe found no prior
+references on 304 observed writes, including 144 releases. The linked code
+and artwork occupy 12,280 of the reserved 12,288 ROM bytes with the tested
+toolchain. The build rejects an overflow. No extra VRAM or save space is
+reserved.

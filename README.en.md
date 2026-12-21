@@ -17,7 +17,7 @@ The [10px menu](engine/menu_titles/README.md) requires ARM-capable clang, ld.lld
 
 Fix9 addresses flashes during party and file navigation, keeps map labels localized after reading a mission, and updates the day and save progress captions. The graphics reload fix remains active with native-height headings.
 
-The source development workflow below is separate.
+The main branch also optimizes shop and pub tile lifetimes and labels builds `1.0.8fix9-menu`. To reproduce the original fix9 bytes, use the [fix9 source revision](https://github.com/ffta-decomp/ffta-us-cn/tree/36b9c03) with the same archive. The source development workflow below is separate.
 
 Optional Chinese and pinyin naming extensions for Final Fantasy Tactics Advance
 US, built jointly with pinned decomp source dependencies. **CN and pinyin are

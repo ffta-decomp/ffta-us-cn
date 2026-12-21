@@ -315,17 +315,35 @@ void descriptors(Window *w, u16 offset, u8 width) {
                  (block == 10 || block == 11 || block == 14 || block == 15 || block == 28) &&
                  offset < 19 * 32 && (offset & 31) + width <= 32;
     Bank b = bank(block);
-    // 08017180 closes the battle command panel at width zero. Use its
-    // original descriptor, not the animated offset or clipped width.
-    // The map mission descriptor and battle commands each own slot 0.
-    if (layout && !w->second &&
-        ((block == 28 && w->secondary == MAP(10) && w->first == 3 &&
+    // The native width shrinks to zero at 08017180. Match the stable
+    // planes and descriptors, not the animated rectangle.
+    // Town planes 11/10 host one active descriptor. A shop has only the
+    // price descriptor. The pub list pairs it with the list caption.
+    // Rumor and mission details use the local edge pair at 78 instead.
+    unsigned id = w->first;
+    int town = block == 11 && w->secondary == MAP(10) &&
+               ((w->second == 12 && (id == 10 || !id)) ||
+                (!w->second && (id == 3 || id == 10 || id == 24 ||
+                                id == 25 || id == 27 || id == 28)));
+    if (layout && (town || (!w->second &&
+        ((block == 28 && w->secondary == MAP(10) && id == 3 &&
           w->width == 8 && w->height == 11 && w->style == 0x140) ||
-         (block == 15 && w->secondary == MAP(14) && w->first == 27 &&
-          w->width == 26 && w->height == 19 && w->style == 0xc0))) {
+         (block == 15 && w->secondary == MAP(14) && id == 27 &&
+          w->width == 26 && w->height == 19 && w->style == 0xc0))))) {
         if (!width) {
-            clear_label(b.body[0], w->first);
-            clear_label(b.edge, ENDS);
+            if (town && (id == 24 || id == 27)) {
+                clear_label(78, ENDS);
+                return;
+            }
+            if (w->second)
+                clear_label(b.body[2], PRICE);
+            if (!id) {
+                clear_label(b.body[0], IN_USE);
+                clear_label(b.body[1], TOTAL);
+            } else {
+                clear_label(b.body[0], id);
+                clear_label(b.edge, ENDS);
+            }
             return;
         }
         b.occupied = BANK_KNOWN | FIXED;
@@ -375,8 +393,6 @@ void descriptors(Window *w, u16 offset, u8 width) {
         for (unsigned j = 0; j < n; j++)
             row[x + j] = (w->palette << 12) + tile + j;
     }
-    if (layout && block == 11 && w->first == 3 && width == w->width)
-        release(&b);
 }
 
 // UpdateNativeShopValuePair, 08070120. Only this routine owns the count
@@ -387,6 +403,8 @@ void shop_values(Window *w, u16 first, u16 second) {
     if (top == MAP(11) + 1 && first == 0x340 && second == 0x346 && w->width == 26 &&
         w->second == 12 && w->stride == 32) {
         Bank b = bank(11);
+        // The same descriptor owns the two counts until width reaches zero.
+        b.occupied = BANK_KNOWN | FIXED;
         if (top[22] == 0xc000 + b.body[2] && same(ART(b.body[2]), labels[PRICE], 64) &&
             load(&b, 0, IN_USE) && load(&b, 1, TOTAL)) {
             for (unsigned x = 13; x > 1 && top[x - 1] == 0xc006; x--)
@@ -421,29 +439,26 @@ _Static_assert(sizeof(Layer) == 76, "Window table layout");
 // Use the full source dimensions: animation changes the clipped rectangle.
 enum Layout { SHARED, STATUS, CONTINUE, PASSIVE, FILE_ONE, FILE_TWO };
 static enum Layout layout(const Layer *l, unsigned i) {
-    if (l->second != MAP(10) || l->first != (i == 3 && l->stride == 27 ? MAP(12) : MAP(11)) ||
+    if (l->text_tile > 1023 || l->second != MAP(10) ||
+        l->first != (i == 3 && l->stride == 27 ? MAP(12) : MAP(11)) ||
         BG(2) != 0x2b0a || BG(3) != 0x2a08)
         return SHARED;
-    if (i == 4 && l->text_tile == 0x1a7 && ((l->stride == 14 && l->rows == 13) ||
-        (l->stride == 12 && l->rows == 11)))
-        return STATUS;
-    if (i == 3 && l->text_tile == 0x1d7 && ((l->stride == 27 && l->rows == 4) ||
-        (l->stride == 16 && l->rows == 12)))
-        return PASSIVE;
-    // 0808BA08 draws the item statistics below 0808BF24's two counts.
-    if (i == 2 && l->text_tile == 0x1ab && l->stride == 28 && l->rows == 8)
-        return PASSIVE;
-    if (l->stride != 13)
-        return SHARED;
-    if (i == 2 && l->text_tile == 0x1ab && l->rows == 7)
-        return CONTINUE;
-    if (l->rows == 14) {
-        if (i == 4 && l->text_tile == 0x209)
-            return FILE_ONE;
-        if (i == 5 && l->text_tile == 0x269)
-            return FILE_TWO;
+    // Layer, ten-bit text slot, source width and source height.
+    // 0808BA08 draws passive item statistics below the 0808BF24 counts.
+#define SHAPE(layer, tile, width, height) \
+        (((layer) << 26) | ((tile) << 16) | ((width) << 8) | (height))
+    switch (SHAPE(i, (unsigned)l->text_tile, (unsigned)l->stride, l->rows)) {
+    case SHAPE(4, 0x1a7, 14, 13):
+    case SHAPE(4, 0x1a7, 12, 11): return STATUS;
+    case SHAPE(3, 0x1d7, 27, 4):
+    case SHAPE(3, 0x1d7, 16, 12):
+    case SHAPE(2, 0x1ab, 28, 8): return PASSIVE;
+    case SHAPE(2, 0x1ab, 13, 7): return CONTINUE;
+    case SHAPE(4, 0x209, 13, 14): return FILE_ONE;
+    case SHAPE(5, 0x269, 13, 14): return FILE_TWO;
+    default: return SHARED;
     }
-    return SHARED;
+#undef SHAPE
 }
 
 static void close_file(enum Layout kind) {

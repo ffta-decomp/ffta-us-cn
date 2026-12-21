@@ -7,6 +7,10 @@ defaults to Simplified Chinese and `README.en.md` provides English.
 
 ## Rebuild a published edition
 
+The main branch produces 1.0.8fix9-menu with the shop and pub optimization.
+For an exact 1.0.8fix9 rebuild use commit 36b9c03 in a separate checkout.
+Both revisions use the same archive. Do not mix their code and manifests.
+
 Run from the repository root with Python 3.10+. No vendor checkout,
 installed fonts, private project or earlier translated ROM is needed.
 The default 10px menu compiles engine/menu_titles/windows.c with clang
