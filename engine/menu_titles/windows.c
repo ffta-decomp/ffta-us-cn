@@ -10,7 +10,7 @@ typedef volatile u32 Word;
 #define MAP(n) ((Cell *)(0x06000000 + 2048 * (n)))
 #define ART(t) ((Word *)(0x06008000 + 32 * (t)))
 
-enum { IN_USE = 33, TOTAL = 34, COMPLETE = 44, PRICE = 45, ENDS = 46, SLOPE = 47 };
+enum { DAYS = 21, IN_USE = 33, TOTAL = 34, COMPLETE = 44, PRICE = 45, ENDS = 46, SLOPE = 47 };
 typedef struct {
     u16 body[3], edge;
     u32 occupied;
@@ -268,9 +268,11 @@ static int title(Cell *top, Cell *row, unsigned room, unsigned id, unsigned tile
         top[5] = 0xc000 + cap;
         row[1] = 0xc008;
     } else {
-        top[0] = 0xc000 + cap;
-        top[width + 1] = 0xc001 + cap;
-        row[0] = 0xc007;
+        // Map duration uses the opposite edge. Flip only the slope and corner (bit 10).
+        unsigned right = id == DAYS && tile == 68 && block == 15;
+        top[0] = cap + (right ? 0xc401 : 0xc000);
+        top[width + 1] = cap + (right ? 0xc400 : 0xc001);
+        row[0] = 0xc007 + right;
     }
     body(top + start, row + start, first, second, width);
     for (unsigned j = start + width; j <= span && j < room - 1; j++)
@@ -539,10 +541,8 @@ static void transfer(unsigned index, int h, int w, int animate) {
                     b.occupied = BANK_KNOWN | FIXED;
                 if (id)
                     title(src, row, stride, id, tile, span(id), block, &b);
-                if (days && (id == 3 || id == 18)) {
-                    title(src + 16, row + 16, 6, 21, 68, 4, block, &b);
-                    row[16] = 0xc008;
-                }
+                if (days && (id == 3 || id == 18))
+                    title(src + 17, row + 17, 5, DAYS, 68, 4, block, &b);
             }
         }
     }

@@ -8,9 +8,9 @@
         "clean-glyphs-wqy.ips",
         "localized-ui.ips"
       ],
-      "native": "4fd8fb376968f7778c5c13bc0e2c0f116712d52f0cbccf5dabefdfc402532404",
-      "raised": "8a33b46fde0f0b980345feb6bba44f7a705fe15352ad40cacb73206a8d331644",
-      "build_id": "BHE-211114"
+      "native": "4b6a82a915d565ecd21581b3122bd437354124eb8d3e7ead13d8a26e3d800e79",
+      "raised": "1a814a2cf4c17814ad7a23493a990ae027b8c1e583fc330bacaf8f5e5660dc51",
+      "build_id": "BHE-212114"
     },
     "Plus": {
       "layers": [
@@ -18,9 +18,9 @@
         "plus-glyphs-wqy.ips",
         "localized-ui.ips"
       ],
-      "native": "8c50e37af43cc03cd82afe227f3f6f30f8f0406d57d3802300861f653081ebe9",
-      "raised": "71c85c29e19db27549e54244d0ac5712df4b69481ed00d4c680bb4723e64dfd7",
-      "build_id": "BHE-211124"
+      "native": "abdd987fd687cd98f6d7cc2f2d97de8538cec68694734ef6938b12994ab765f4",
+      "raised": "27baa4943e02c80be642b4b87b8e664875a1e87fdc6acd5dc26575feadd2aebc",
+      "build_id": "BHE-212124"
     }
   },
   "files": {

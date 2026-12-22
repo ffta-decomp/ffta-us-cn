@@ -7,7 +7,7 @@ defaults to Simplified Chinese and `README.en.md` provides English.
 
 ## Rebuild a published edition
 
-The main branch produces 1.0.8fix9-menu with the shop and pub optimization.
+This revision builds 1.0.8fix9-menu with the shop, pub and day heading fixes.
 For an exact 1.0.8fix9 rebuild use commit 36b9c03 in a separate checkout.
 Both revisions use the same archive. Do not mix their code and manifests.
 

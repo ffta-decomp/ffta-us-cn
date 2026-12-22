@@ -17,7 +17,7 @@ python3 tools/build_from_resources.py --retail /path/to/ffta-us.gba --edition Cl
 
 本版修复了整备和读档切换时的顶部闪白、查看任务后界面恢复英文的问题，并更新了「天」和「任务进度」贴图。关闭大字菜单也会保留贴图重载修复。
 
-当前主干在 fix9 上进一步优化了商店和酒吧的贴片回收，输出标为 `1.0.8fix9-menu`。如需逐字节复现网盘 fix9，请使用 [fix9 发布时的源码](https://github.com/ffta-decomp/ffta-us-cn/tree/36b9c03) 和同一份资源包。下方的源码开发流程独立运行。
+此修订在 fix9 的基础上优化了商店和酒吧的贴片回收，并修正了右侧「天数」标题的斜坡方向，输出标为 `1.0.8fix9-menu`。如需逐字节复现网盘 fix9，请使用 [fix9 发布时的源码](https://github.com/ffta-decomp/ffta-us-cn/tree/36b9c03) 和同一份资源包。下方的源码开发流程独立运行。
 
 **《最终幻想战略版 Advance》（FFTA）GBA 美版的汉化构建与插件模板。**
 

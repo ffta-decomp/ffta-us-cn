@@ -59,6 +59,14 @@ writer at 08070120 shares the stock window's lifetime.
 In mGBA, the shop and pub replays dropped from three and eight background
 reference checks respectively to zero. An external probe found no prior
 references on 304 observed writes, including 144 releases. The linked code
-and artwork occupy 12,280 of the reserved 12,288 ROM bytes with the tested
+and artwork occupy 12,256 of the reserved 12,288 ROM bytes with the tested
 toolchain. The build rejects an overflow. No extra VRAM or save space is
 reserved.
+
+## Right-hand mission duration
+
+The map windows at 0803AE80 and 0803BAE8 place descriptor 21 in slot 68
+at column 17. Use columns 17 through 21 for its five-tile heading. Set
+horizontal flip on the existing slope and corner in reverse order. Keep
+the three text columns upright and preserve the lower right border.
+The page slope also shares the second tile of the end pair in ROM.
