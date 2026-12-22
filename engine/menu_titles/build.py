@@ -23,8 +23,13 @@ def label_table(pixels):
         size = tiles * 32
         if offset + size > len(pixels):
             raise ValueError("Truncated 10px heading tiles")
-        names[index] = f"art_{index}"
         lengths[index] = size // 4
+        # The published page slope repeats the second tile of the end pair.
+        if index == 47 and pixels[offset:offset + size] == pixels[offset - size:offset]:
+            names[index] = "art_46 + 8"
+            offset += size
+            continue
+        names[index] = f"art_{index}"
         words = struct.unpack_from(f"<{lengths[index]}I", pixels, offset)
         declarations.append(
             "static const unsigned "

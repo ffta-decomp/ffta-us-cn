@@ -7,6 +7,10 @@ defaults to Simplified Chinese and `README.en.md` provides English.
 
 ## Rebuild a published edition
 
+This revision builds 1.0.8fix9-menu with the shop, pub and day heading fixes.
+For an exact 1.0.8fix9 rebuild use commit 36b9c03 in a separate checkout.
+Both revisions use the same archive. Do not mix their code and manifests.
+
 Run from the repository root with Python 3.10+. No vendor checkout,
 installed fonts, private project or earlier translated ROM is needed.
 The default 10px menu compiles engine/menu_titles/windows.c with clang
@@ -20,7 +24,7 @@ a release. A missing or invalid resource must stop the requested build.
    substitute for it. The retail digest is pinned in the manifest. Never search for
    ROMs. Keep inputs, outputs and saves local. Never print binary contents.
 2. Prefer the user's already downloaded archive or unpacked resource directory.
-   If neither is available, fetch [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix7-resources.2/resource.zip).
+   If neither is available, fetch [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix9-resources/resource.zip).
    Use the matching release tag from config/release-resources.json.
 3. For a ZIP, set PACK to its path. Verify before extracting. The archive
    already contains resource/. Extract into the repository root once.
@@ -80,6 +84,23 @@ If decomp needs a build option, extension point or generic loader interface,
 implement and test it in a separate checkout/branch and submit a PR to the
 official upstream repository. Pin the published revision when available.
 Never edit another worker's checkout or active processes.
+
+## Analyze decomp first
+
+For every game behavior, bug, resource change or optimization, start with the
+matching US decomp source before proposing or implementing a fix. Trace the
+native callers, state transitions and data flow. For shared resources, identify
+who allocates, writes, references and releases them, including on cancellation
+and re-entry. Record the relevant functions and evidence in the work report.
+
+Prefer the native entry points and resource lifetime. Before adding a runtime
+scan, delayed redraw, fixed address or separate allocator, explain why the
+native path cannot handle the change and measure the cost and conflict risk.
+If the source is missing or incomplete, document the gap and check the retail
+disassembly and runtime traces. Verify the result in the emulator.
+
+This is a development rule. Rebuilding a published edition from its documented
+inputs must not require a decomp checkout.
 
 ## Build extensions
 

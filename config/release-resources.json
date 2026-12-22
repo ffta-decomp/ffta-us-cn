@@ -1,5 +1,5 @@
 {
-  "version": "1.0.8fix7",
+  "version": "1.0.8fix9-menu",
   "retail": "43fc8204c6dceee58828aebc7af0c72eb807e99f35ad641c8bb0a4fa8b6edc19",
   "editions": {
     "Clean": {
@@ -8,8 +8,9 @@
         "clean-glyphs-wqy.ips",
         "localized-ui.ips"
       ],
-      "native": "d03c3b62e25cccf8d49ae4836d86c6fdf14984c3cac1311dab52ee20cd51ea88",
-      "raised": "40109017a278c5e83b6848002547b3ccbcebb4e78aed5fce26a07f71262b9256"
+      "native": "4b6a82a915d565ecd21581b3122bd437354124eb8d3e7ead13d8a26e3d800e79",
+      "raised": "1a814a2cf4c17814ad7a23493a990ae027b8c1e583fc330bacaf8f5e5660dc51",
+      "build_id": "BHE-212114"
     },
     "Plus": {
       "layers": [
@@ -17,28 +18,29 @@
         "plus-glyphs-wqy.ips",
         "localized-ui.ips"
       ],
-      "native": "ec04333be9299468ee43d7615a1fd47f08309d4403a89940e3dfc6b1167b9811",
-      "raised": "44a3044fe61bf8767a1ebcca6920a940e2f3b9d4fdc71d59573305b29f31cf1d"
+      "native": "abdd987fd687cd98f6d7cc2f2d97de8538cec68694734ef6938b12994ab765f4",
+      "raised": "27baa4943e02c80be642b4b87b8e664875a1e87fdc6acd5dc26575feadd2aebc",
+      "build_id": "BHE-212124"
     }
   },
   "files": {
-    "README.txt": "63d9903e237077c6f75d960dd2fff3301a86e9a3fc116d3be3129d9740ad7fb2",
+    "README.txt": "772ff53b3ff6c3efa8594e028ef3b6a97a708bb0ca855d48d689b5e892d3133a",
     "clean-glyphs-wqy.ips": "4bfb8f802d9cc656c989c44eb4321031abd4b08ae112b5a105bbf088b5f8754f",
-    "clean-runtime.ips": "330537cebbcb33eb8c3b3c7a398cca41b343f35b350d259a853bf13989b8788b",
+    "clean-runtime.ips": "cc2f622299e247775f2417b1492adf1f988dcc3e17bb0ee9052a367d5aba75b2",
     "licenses/FusionPixel/OFL.txt": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
     "licenses/WenQuanYi/AUTHORS": "19004996468f89a55f43a72d7ad9d3b82802819da38bc66c2bb8c5b1cd83e076",
     "licenses/WenQuanYi/COPYING": "871c2a85e6bbf7bec65043820b706a265ed95d4e58c577fbb2c9f60c39c26ca7",
     "licenses/WenQuanYi/README": "eb14744af5dce390aef7e9ea6703f2025f8f5833c79dfb1332b5178b87a12c6e",
     "licenses/WenQuanYi/source.json": "eab2fd109f0cbcefb9c44675f355e20315a9ee9e321476bee013e47efd7f8467",
-    "localized-ui.ips": "eb04db9d481f41babef692576d7bb67776c0e946c1f5fa88a6cb0eae241fe050",
+    "localized-ui.ips": "2793b8534d54966dc61c86d3630ee61f310f4f092f90b86fba544dd56c6b752d",
     "menu-10px.4bpp": "63bc3c286db202f6f866b89fa07d0871ec8730078df396f1b8d5bc2c05eeaef5",
     "menu-laws.ips": "b9e4fa0c14334704205375244105e9866080a35f6bcc86da9711910059301132",
     "plus-glyphs-wqy.ips": "c079b63462f4bf1222fef736056e2086e0df191b8ca91d79a49863f5ffefdfd8",
-    "plus-runtime.ips": "85a33fbeab8b3850d6104b9828a739f8227f55839672e162c23d0b66108f72ba",
+    "plus-runtime.ips": "0fa7e1a71e833da643c0d9dc3232682d56b3b4f6797f937ec7ce0943b5d89453",
     "translation.ips": "81b7a4f1166d251b867725ddd56a174c07b0772c2b2a46fe1f6535bbc5116f16"
   },
-  "archive": "188571feb9ead33712ee4ae978e38431c37ae2fb97c92e8008773fa0fde1b007",
-  "tag": "v1.0.8fix7-resources.2",
+  "archive": "27d553f527f3c11398553e0545cde0c088c8162afc533e51f0dd49606365203a",
+  "tag": "v1.0.8fix9-resources",
   "translation": "translation.ips",
   "menu": [
     "menu-10px.4bpp",
