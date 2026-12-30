@@ -2,6 +2,19 @@
 
 简体中文 | [English](README.en.md)
 
+## 2.0 正式版
+
+2.0 是 1.1.1 的正式发布名称。纯净版和增强版的游戏内容与 1.1.1 对应版本逐字节一致。已经在玩的玩家可以直接继续。
+
+| 版本 | 说明 | 下载 |
+| --- | --- | --- |
+| 纯净版 Clean | 64 KiB 存档，保留原版战斗节奏和队员命名方式 | [Clean 补丁](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v2.0/FFTA-2.0-Clean.zip) |
+| 增强版 Plus | 128 KiB 存档（Flash 1M），含拼音输入、队员起名、战斗加速和行动顺序显示 | [Plus 补丁](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v2.0/FFTA-2.0-Plus.zip) |
+
+解压后，把对应的 IPS 应用到自行导出的未修改美版 ROM。继续同版型的存档时，先备份游戏内的 `.sav`，再将存档副本的主文件名改成与打过补丁的 ROM 一致。片头的 `v1.2` 是汉化底版的版本号。
+
+[发布说明与 SHA-256 校验文件](https://github.com/ffta-decomp/ffta-us-cn/releases/tag/v2.0)
+
 ## 用发布资源构建 1.0.8fix9
 
 下载 [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix9-resources/resource.zip) 到仓库根目录，准备自己导出的美版原版 ROM 和 Python 3.10 或更新版本。两版共用 `resource/translation.ips`，不依赖 decomp 仓库、私库或原始字体。只接受未修改的美版原版 ROM，不能用已有汉化版代替。

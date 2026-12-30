@@ -2,6 +2,19 @@
 
 [简体中文](README.md) | English
 
+## 2.0 stable release
+
+2.0 is the official release name for 1.1.1. Each edition produces a byte-for-byte match of its 1.1.1 ROM. Existing players can continue with their current copy.
+
+| Edition | Details | Download |
+| --- | --- | --- |
+| Clean | 64 KiB saves, original battle pacing and unit naming | [Clean patch](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v2.0/FFTA-2.0-Clean.zip) |
+| Plus | 128 KiB saves (1 Mbit Flash), pinyin input, recruit naming, battle animation speed controls and turn order display | [Plus patch](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v2.0/FFTA-2.0-Plus.zip) |
+
+Extract the archive and apply the included IPS to your own unmodified US retail ROM. To carry over a save from the same edition, back up your in-game `.sav` file and rename a copy to match the patched ROM's base name. The `v1.2` on the opening splash identifies the underlying translation.
+
+[Release notes and SHA-256 checksums](https://github.com/ffta-decomp/ffta-us-cn/releases/tag/v2.0)
+
 ## Rebuild 1.0.8fix9 from release resources
 
 Download [resource.zip](https://github.com/ffta-decomp/ffta-us-cn/releases/download/v1.0.8fix9-resources/resource.zip) to the repository root. Bring your own US retail dump and Python 3.10 or newer. Extraction should produce `resource/translation.ips`. No decomp checkout, private project or font installation is required. Only an unmodified US retail ROM is accepted. Translated ROMs cannot be used as the base.
